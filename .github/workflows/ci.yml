@@ -49,6 +49,12 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon --console=plain assembleDebug testDebugUnitTest lintDebug
 
+      # The 64-bit native libraries the dependencies ship, held to what a 16 KB
+      # memory-page device needs: a dependency update is what changes them.
+      - name: Native libraries are ready for 16 KB pages
+        working-directory: android
+        run: python3 check-native-libs.py app/build/outputs/apk/debug/app-debug.apk
+
       - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v4
