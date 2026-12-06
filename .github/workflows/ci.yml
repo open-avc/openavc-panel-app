@@ -44,10 +44,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # Lint fails the job on an error and only reports warnings.
+      # Lint fails the job on an error and only reports warnings. The release
+      # build is unsigned here; it is built so R8, which shrinks it, runs on
+      # every push and not first while cutting a release.
       - name: Build, test and lint
         working-directory: android
-        run: ./gradlew --no-daemon --console=plain assembleDebug testDebugUnitTest lintDebug
+        run: ./gradlew --no-daemon --console=plain assembleDebug assembleRelease testDebugUnitTest lintDebug
+
+      # The device-owner provisioning command names the admin receiver, so R8
+      # must leave that name alone; the mapping file is there only when R8 ran.
+      - name: Release build is shrunk and keeps the admin receiver's name
+        working-directory: android
+        run: grep -q '^com.openavc.panel.kiosk.AdminReceiver -> com.openavc.panel.kiosk.AdminReceiver:' app/build/outputs/mapping/release/mapping.txt
 
       # The 64-bit native libraries the dependencies ship, held to what a 16 KB
       # memory-page device needs: a dependency update is what changes them.

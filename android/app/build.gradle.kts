@@ -45,7 +45,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrinks and obfuscates the release build. Nothing here is reached
+            // by name except what the manifest declares (kept by the build) and the
+            // @Parcelize ServerInfo (kept by the default rules); see proguard-rules.pro.
+            // The mapping file it writes (build/outputs/mapping/release/mapping.txt)
+            // goes with each release, so crash reports in Play stay readable.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
