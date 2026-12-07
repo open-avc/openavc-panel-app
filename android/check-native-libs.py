@@ -89,35 +89,44 @@ def data_offset(apk: zipfile.ZipFile, info: zipfile.ZipInfo) -> int:
     return info.header_offset + 30 + name_len + extra_len
 
 
+LIBRARY = re.compile(r"lib/(?:arm64-v8a|x86_64)/[^/]+\.so")
+
+
+def alignment_problems(data: bytes):
+    low = min(load_alignments(data), default=0)
+    return [] if low >= PAGE else [f"segments aligned to {low} bytes, not 16 KB"]
+
+
+def storage_problems(apk: zipfile.ZipFile, info: zipfile.ZipInfo):
+    if info.compress_type != zipfile.ZIP_STORED:
+        return ["compressed in the APK, so it cannot be mapped from the file"]
+    return [] if data_offset(apk, info) % PAGE == 0 else ["stored at an offset that is not a multiple of 16 KB"]
+
+
+def ndk_problems(data: bytes):
+    text = ndk_of(data)
+    version = ndk_version(text) if text else None
+    if version is None:
+        return [f"records no NDK version ({text!r})"]
+    return [] if version >= MIN_NDK else [f"built with NDK {text}, older than r{MIN_NDK[0]}{MIN_NDK[1]}"]
+
+
+def library_problems(apk: zipfile.ZipFile, info: zipfile.ZipInfo):
+    """Each way one library is not ready for 16 KB pages."""
+    data = apk.read(info)
+    if data[:6] != b"\x7fELF\x02\x01":
+        return ["not a little-endian 64-bit ELF library"]
+    return [*alignment_problems(data), *storage_problems(apk, info), *ndk_problems(data)]
+
+
 def problems(path: str):
-    found, checked = [], 0
+    """(each problem, named by its library; how many 64-bit libraries were checked)."""
     with zipfile.ZipFile(path) as apk:
-        for info in apk.infolist():
-            parts = info.filename.split("/")
-            if len(parts) != 3 or parts[0] != "lib" or parts[1] not in ABIS or not parts[2].endswith(".so"):
-                continue
-            checked += 1
-            name = info.filename
-            data = apk.read(info)
-            if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
-                found.append(f"{name}: not a little-endian 64-bit ELF library")
-                continue
-            low = min(load_alignments(data), default=0)
-            if low < PAGE:
-                found.append(f"{name}: segments aligned to {low} bytes, not 16 KB")
-            if info.compress_type != zipfile.ZIP_STORED:
-                found.append(f"{name}: compressed in the APK, so it cannot be mapped from the file")
-            elif data_offset(apk, info) % PAGE:
-                found.append(f"{name}: stored at an offset that is not a multiple of 16 KB")
-            text = ndk_of(data)
-            version = ndk_version(text) if text else None
-            if version is None:
-                found.append(f"{name}: records no NDK version ({text!r})")
-            elif version < MIN_NDK:
-                found.append(f"{name}: built with NDK {text}, older than r{MIN_NDK[0]}{MIN_NDK[1]}")
-    if not checked:
+        libraries = [info for info in apk.infolist() if LIBRARY.fullmatch(info.filename)]
+        found = [f"{info.filename}: {problem}" for info in libraries for problem in library_problems(apk, info)]
+    if not libraries:
         found.append(f"no 64-bit native libraries found in {path}")
-    return found, checked
+    return found, len(libraries)
 
 
 def main(argv) -> int:
