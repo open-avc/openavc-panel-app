@@ -20,7 +20,7 @@ jobs:
       actions: read
       security-events: read
     steps:
-      - uses: open-avc/openavc/.github/actions/codeql-gate@8bc73cbaf435f284e8854d7442dd897a03485a3e
+      - uses: open-avc/openavc/.github/actions/codeql-gate@b15c6bcff446b6dfe70e1689599b551081762e07
         with:
           sha: ${{ github.sha }}
           branch: main
