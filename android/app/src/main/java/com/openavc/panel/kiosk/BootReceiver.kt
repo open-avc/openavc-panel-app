@@ -42,7 +42,7 @@ class BootReceiver : BroadcastReceiver() {
             return
         }
         val launch = Intent(context, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(LAUNCH_FLAGS)
         }
         try {
             context.startActivity(launch)
@@ -53,5 +53,15 @@ class BootReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "BootReceiver"
+
+        /**
+         * Brings the panel already open to the front instead of stacking another.
+         * Android sends both LOCKED_BOOT_COMPLETED and BOOT_COMPLETED, and sends
+         * them again when a force-stopped app is next opened, so this launch
+         * often finds the panel already running.
+         */
+        const val LAUNCH_FLAGS = Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP
     }
 }

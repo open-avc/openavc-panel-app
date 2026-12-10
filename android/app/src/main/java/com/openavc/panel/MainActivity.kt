@@ -99,6 +99,19 @@ class MainActivity : AppCompatActivity() {
         binding.webView.loadUrl(activeServer.panelUrl)
     }
 
+    /**
+     * A panel screen that is already open is handed the system chosen in
+     * discovery when the launch reuses it, so it opens that system here.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val chosen = serverToSwitchTo(server, intentServerExtra()) ?: return
+        server = chosen
+        hideError()
+        binding.webView.loadUrl(chosen.panelUrl)
+    }
+
     override fun onResume() {
         super.onResume()
         setupFullscreen()
