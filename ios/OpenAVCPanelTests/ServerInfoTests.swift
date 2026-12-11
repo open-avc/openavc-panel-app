@@ -96,4 +96,33 @@ final class ServerInfoTests: XCTestCase {
         XCTAssertEqual(info.scheme, "http")
         XCTAssertEqual(info.statusUrl, "http://h:8080/api/status")
     }
+
+    // MARK: Which certificates the pin judges
+
+    private func paired(_ scheme: String, _ host: String = "192.168.1.20", _ port: Int = 8443) -> ServerInfo {
+        ServerInfo(name: "Room", instanceId: "id", host: host, port: port, version: "",
+                   panelUrl: "\(scheme)://\(host):\(port)/panel", scheme: scheme)
+    }
+
+    func testThePanelServersOwnAddressIsJudgedByThePin() {
+        XCTAssertTrue(paired("https").isOwnAddress(host: "192.168.1.20", port: 8443))
+    }
+
+    func testADevicePageOnAnotherAddressIsNot() {
+        XCTAssertFalse(paired("https").isOwnAddress(host: "192.168.1.50", port: 443))
+        XCTAssertFalse(paired("https").isOwnAddress(host: "example.com", port: 443))
+    }
+
+    func testADevicePageOnTheSameComputerButAnotherPortIsNot() {
+        XCTAssertFalse(paired("https").isOwnAddress(host: "192.168.1.20", port: 8097))
+    }
+
+    func testAPanelPairedOverHttpHasNoPinnedAddress() {
+        XCTAssertFalse(paired("http", "192.168.1.20", 8080).isOwnAddress(host: "192.168.1.20", port: 8080))
+    }
+
+    func testHostNamesMatchWhateverTheirCaseAndIpv6Brackets() {
+        XCTAssertTrue(paired("https", "av-room.local").isOwnAddress(host: "AV-Room.local", port: 8443))
+        XCTAssertTrue(paired("https", "fd00::20").isOwnAddress(host: "[fd00::20]", port: 8443))
+    }
 }

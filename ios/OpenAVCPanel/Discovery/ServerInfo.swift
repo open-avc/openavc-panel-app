@@ -21,6 +21,19 @@ struct ServerInfo: Equatable, Codable, Identifiable {
     var statusUrl: String { "\(scheme)://\(host):\(port)/api/status" }
     var healthUrl: String { "\(scheme)://\(host):\(port)/api/health" }
 
+    /// Whether a TLS connection to `host` and `port` is this server's own,
+    /// whose certificate was pinned at pairing. Any other site, such as a
+    /// device page in a Web Page box, keeps the system's own certificate
+    /// check: a valid certificate loads and a self-signed one stays blank.
+    func isOwnAddress(host otherHost: String, port otherPort: Int) -> Bool {
+        func bare(_ h: String) -> String {
+            var h = h.lowercased()
+            if h.hasPrefix("["), h.hasSuffix("]") { h = String(h.dropFirst().dropLast()) }
+            return h
+        }
+        return scheme == "https" && bare(otherHost) == bare(host) && otherPort == port
+    }
+
     /// Parses a panel or pair URL, as scanned from a QR code or typed by hand.
     ///
     /// Port defaults follow OpenAVC's own: 8080 for http, 8443 for https. A URL

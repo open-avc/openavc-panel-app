@@ -128,13 +128,16 @@ struct PanelView: UIViewRepresentable {
         /// and no way for the user to proceed — so without this the panel is
         /// simply a blank screen on every HTTPS server. We answer with the
         /// certificate pinned during pairing; an unpinned or mismatched server
-        /// still gets refused, which is the behaviour we want.
+        /// still gets refused, which is the behaviour we want. Only the
+        /// server's own address is judged against the pin: another site, such
+        /// as a device page in a Web Page box, gets the system's own check.
         func webView(
             _ webView: WKWebView,
             didReceive challenge: URLAuthenticationChallenge,
             completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
         ) {
-            guard server.scheme == "https" else {
+            let space = challenge.protectionSpace
+            guard server.isOwnAddress(host: space.host, port: space.port) else {
                 completionHandler(.performDefaultHandling, nil)
                 return
             }
