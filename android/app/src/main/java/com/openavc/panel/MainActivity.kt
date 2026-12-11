@@ -279,29 +279,31 @@ class MainActivity : AppCompatActivity() {
                 view: WebView,
                 handler: SslErrorHandler,
                 error: android.net.http.SslError,
-            ) {
-                val active = server
-                if (active == null ||
-                    !PanelCertError.fromPanel(error.url, active.host, active.port, mainFrameUrl)
-                ) {
-                    // Another site's certificate, such as a device page in a
-                    // Web Page box: refuse it there and leave the panel alone.
-                    handler.cancel()
-                    return
-                }
-                val pinned = CertTrustStore(this@MainActivity).lookup(
-                    active.instanceId,
-                    CertTrustStore.hostPortKey(active.host, active.port),
-                )
-                val leaf = sslCertificateToX509(error.certificate)
-                if (pinned != null && leaf != null && certificateMatchesPin(leaf, pinned)) {
-                    handler.proceed()
-                    return
-                }
-                handler.cancel()
-                showCertChangedOverlay()
-            }
+            ) = answerCertificateError(handler, error)
         }
+    }
+
+    private fun answerCertificateError(handler: SslErrorHandler, error: android.net.http.SslError) {
+        val active = server
+        if (active == null ||
+            !PanelCertError.fromPanel(error.url, active.host, active.port, mainFrameUrl)
+        ) {
+            // Another site's certificate, such as a device page in a
+            // Web Page box: refuse it there and leave the panel alone.
+            handler.cancel()
+            return
+        }
+        val pinned = CertTrustStore(this).lookup(
+            active.instanceId,
+            CertTrustStore.hostPortKey(active.host, active.port),
+        )
+        val leaf = sslCertificateToX509(error.certificate)
+        if (pinned != null && leaf != null && certificateMatchesPin(leaf, pinned)) {
+            handler.proceed()
+            return
+        }
+        handler.cancel()
+        showCertChangedOverlay()
     }
 
     private fun openPanel(url: String) {
