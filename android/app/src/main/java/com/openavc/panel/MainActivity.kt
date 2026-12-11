@@ -55,6 +55,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var backCallback: OnBackPressedCallback
     private var server: ServerInfo? = null
 
+    /** Where the panel's own page is going, redirects included. */
+    private var mainFrameUrl: String? = null
+
     private var cornerTapCount = 0
     private var cornerTapWindowEnd = 0L
     private var cornerHotspotPx = 0
@@ -96,7 +99,7 @@ class MainActivity : AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
 
-        binding.webView.loadUrl(activeServer.panelUrl)
+        openPanel(activeServer.panelUrl)
     }
 
     /**
@@ -109,7 +112,7 @@ class MainActivity : AppCompatActivity() {
         val chosen = serverToSwitchTo(server, intentServerExtra()) ?: return
         server = chosen
         hideError()
-        binding.webView.loadUrl(chosen.panelUrl)
+        openPanel(chosen.panelUrl)
     }
 
     override fun onResume() {
@@ -244,7 +247,10 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
                 view: WebView, request: WebResourceRequest
-            ): Boolean = false
+            ): Boolean {
+                if (request.isForMainFrame) mainFrameUrl = request.url?.toString()
+                return false
+            }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 hideError()
@@ -275,7 +281,11 @@ class MainActivity : AppCompatActivity() {
                 error: android.net.http.SslError,
             ) {
                 val active = server
-                if (active == null) {
+                if (active == null ||
+                    !PanelCertError.fromPanel(error.url, active.host, active.port, mainFrameUrl)
+                ) {
+                    // Another site's certificate, such as a device page in a
+                    // Web Page box: refuse it there and leave the panel alone.
                     handler.cancel()
                     return
                 }
@@ -292,6 +302,11 @@ class MainActivity : AppCompatActivity() {
                 showCertChangedOverlay()
             }
         }
+    }
+
+    private fun openPanel(url: String) {
+        mainFrameUrl = url
+        binding.webView.loadUrl(url)
     }
 
     private fun handleRepair() {
@@ -375,7 +390,7 @@ class MainActivity : AppCompatActivity() {
                 active.instanceId,
             )
             if (reachable) {
-                binding.webView.loadUrl(url)
+                openPanel(url)
             } else {
                 showError(getString(R.string.discovery_unreachable))
             }
