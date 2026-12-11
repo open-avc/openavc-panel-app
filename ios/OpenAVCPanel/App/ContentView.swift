@@ -9,6 +9,9 @@ struct ContentView: View {
     @State private var server: ServerInfo?
     @State private var phase: Phase = .checking
     @State private var panelError: String?
+    /// Raised by Try again: a new value builds a new panel, which loads the
+    /// server's page again.
+    @State private var panelLoad = 0
 
     // The admin path behind the corner triple-tap: PIN gate, menu, and the
     // two things the menu opens. Same flow as Android's MainActivity.
@@ -69,13 +72,17 @@ struct ContentView: View {
                 onNavigationFailure: { message in panelError = message },
                 onAdminHotspot: onAdminHotspot
             )
+            .id(panelLoad)
             .ignoresSafeArea(.all)
 
             if let panelError {
                 ReconnectOverlay(
                     server: server,
                     message: panelError,
-                    onRetry: { self.panelError = nil },
+                    onRetry: {
+                        self.panelError = nil
+                        panelLoad += 1
+                    },
                     onChangeServer: {
                         self.panelError = nil
                         self.phase = .discovery
@@ -216,8 +223,10 @@ private struct ReconnectOverlay: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                 HStack(spacing: 12) {
-                    Button("Try again", action: onRetry)
-                        .buttonStyle(.borderedProminent)
+                    Button(action: onRetry) {
+                        Text("Try again").foregroundStyle(.black)
+                    }
+                    .buttonStyle(.borderedProminent)
                     Button("Change server", action: onChangeServer)
                         .buttonStyle(.bordered)
                 }

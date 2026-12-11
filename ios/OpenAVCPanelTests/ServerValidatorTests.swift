@@ -84,4 +84,44 @@ final class ServerValidatorTests: XCTestCase {
         XCTAssertNil(ServerValidator.tlsHandoffPort(code: 302, location: "not a url"))
         XCTAssertNil(ServerValidator.tlsHandoffPort(code: 302, location: "https://"))
     }
+
+    // MARK: A server found on the network
+
+    private let found = ServerInfo(
+        name: "Boardroom", instanceId: "id-1", host: "192.168.1.20", port: 8443,
+        version: "0.42.0", panelUrl: "https://192.168.1.20:8443/panel", scheme: "https"
+    )
+
+    func testADiscoveredServerIsValidatedAtItsOwnAddressAndScheme() async {
+        var asked: [String] = []
+        let result = await ServerValidator.confirmDiscovered(found) { host, port, scheme in
+            asked.append("\(scheme)://\(host):\(port)")
+            return ServerInfo(name: "Boardroom", instanceId: "id-1", host: host, port: port,
+                              version: "0.42.0", panelUrl: "\(scheme)://\(host):\(port)/panel", scheme: scheme)
+        }
+        XCTAssertEqual(asked, ["https://192.168.1.20:8443"])
+        XCTAssertEqual(result?.panelUrl, "https://192.168.1.20:8443/panel")
+    }
+
+    func testADiscoveredServerThatDoesNotAnswerIsNotOpened() async {
+        let result = await ServerValidator.confirmDiscovered(found) { _, _, _ in nil }
+        XCTAssertNil(result)
+    }
+
+    func testTheAdvertisedNameIsKeptWhenTheServerReportsNone() async {
+        let result = await ServerValidator.confirmDiscovered(found) { host, port, scheme in
+            ServerInfo(name: host, instanceId: "id-1", host: host, port: port, version: "0.42.0",
+                       panelUrl: "\(scheme)://\(host):\(port)/panel", scheme: scheme)
+        }
+        XCTAssertEqual(result?.name, "Boardroom")
+        XCTAssertEqual(result?.instanceId, "id-1")
+    }
+
+    func testTheServersOwnNameWins() async {
+        let result = await ServerValidator.confirmDiscovered(found) { host, port, scheme in
+            ServerInfo(name: "Main Boardroom", instanceId: "id-1", host: host, port: port, version: "0.42.0",
+                       panelUrl: "\(scheme)://\(host):\(port)/panel", scheme: scheme)
+        }
+        XCTAssertEqual(result?.name, "Main Boardroom")
+    }
 }

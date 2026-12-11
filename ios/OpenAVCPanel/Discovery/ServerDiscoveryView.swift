@@ -12,6 +12,7 @@ struct ServerDiscoveryView: View {
     @State private var showManualEntry = false
     @State private var showScanner = false
     @State private var scanFailure: String?
+    @State private var connectFailure: String?
     @State private var isConnecting = false
 
     var body: some View {
@@ -51,6 +52,11 @@ struct ServerDiscoveryView: View {
             } message: {
                 Text(scanFailure ?? "")
             }
+            .alert("Couldn't connect", isPresented: .constant(connectFailure != nil)) {
+                Button("OK") { connectFailure = nil }
+            } message: {
+                Text(connectFailure ?? "")
+            }
         }
         .onAppear { discovery.start() }
         .onDisappear { discovery.stop() }
@@ -65,11 +71,12 @@ struct ServerDiscoveryView: View {
                 Section {
                     ForEach(discovery.servers) { server in
                         Button {
-                            onConnect(server)
+                            Task { await connectDiscovered(server) }
                         } label: {
                             ServerRow(server: server)
                         }
                         .buttonStyle(.plain)
+                        .disabled(isConnecting)
                     }
                 } footer: {
                     VStack(spacing: 0) {
@@ -79,6 +86,23 @@ struct ServerDiscoveryView: View {
                     .padding(.top, 12)
                 }
             }
+            .overlay {
+                if isConnecting {
+                    ProgressView("Connecting…")
+                        .padding(24)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                }
+            }
+        }
+    }
+
+    private func connectDiscovered(_ found: ServerInfo) async {
+        isConnecting = true
+        defer { isConnecting = false }
+        if let server = await ServerValidator.confirmDiscovered(found) {
+            onConnect(server)
+        } else {
+            connectFailure = "\(found.name) didn't answer at \(found.host):\(found.port). Check that the server is running and on this network, or enter its address."
         }
     }
 

@@ -119,6 +119,29 @@ enum ServerValidator {
         )
     }
 
+    /// A server found on the network, checked before the panel opens it: the
+    /// same validation, and for an https server the same certificate pinning,
+    /// as an address typed in by hand. Nil when it does not answer. The name it
+    /// was advertised under is kept when the server reports none of its own.
+    static func confirmDiscovered(
+        _ found: ServerInfo,
+        validate: (String, Int, String) async -> ServerInfo? = { host, port, scheme in
+            await ServerValidator.validate(host: host, port: port, scheme: scheme)
+        }
+    ) async -> ServerInfo? {
+        guard let checked = await validate(found.host, found.port, found.scheme) else { return nil }
+        guard checked.name.isEmpty || checked.name == checked.host else { return checked }
+        return ServerInfo(
+            name: found.name,
+            instanceId: checked.instanceId,
+            host: checked.host,
+            port: checked.port,
+            version: checked.version,
+            panelUrl: checked.panelUrl,
+            scheme: checked.scheme
+        )
+    }
+
     /// Cheap liveness check for a server we already know, used on launch to
     /// decide whether discovery can be skipped.
     static func ping(
