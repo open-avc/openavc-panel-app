@@ -10,6 +10,12 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # Held by update type, so a security fix still comes through:
+    ignore:
+      # CodeQL reads Kotlin only below 2.4.30, and with a newer compiler
+      # the Android code goes unscanned.
+      - dependency-name: "org.jetbrains.kotlin.*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       minor-and-patch:
         patterns: ["*"]
