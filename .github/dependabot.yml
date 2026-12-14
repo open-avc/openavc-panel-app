@@ -37,6 +37,11 @@ updates:
     # changed for, and move with that change.
     ignore:
       - dependency-name: "open-avc/*"
+      # gradle/actions v6 moves its caching into a component under Gradle's own
+      # terms of use, so CI stays on v5, which is MIT. By update type, so a
+      # security update still comes.
+      - dependency-name: "gradle/actions*"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         patterns: ["*"]

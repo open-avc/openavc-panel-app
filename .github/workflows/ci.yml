@@ -42,7 +42,7 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       # Lint fails the job on an error and only reports warnings. The release
       # build is unsigned here; it is built so R8, which shrinks it, runs on
