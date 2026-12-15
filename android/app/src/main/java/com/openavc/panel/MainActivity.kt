@@ -241,6 +241,9 @@ class MainActivity : AppCompatActivity() {
             displayZoomControls = false
             setSupportZoom(false)
             cacheMode = WebSettings.LOAD_DEFAULT
+            // Name the app and its version to the system (PanelIdentity),
+            // after the words the WebView would use on its own.
+            userAgentString = "$userAgentString ${PanelIdentity.current()}"
         }
         webView.isLongClickable = false
         webView.setOnLongClickListener { true }

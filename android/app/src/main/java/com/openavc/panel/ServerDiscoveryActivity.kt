@@ -236,6 +236,8 @@ class ServerDiscoveryActivity : AppCompatActivity() {
         val final = if (validated.name.isBlank() || validated.name == host) {
             validated.copy(name = fallbackName)
         } else validated
+        // The same system at a new address keeps the panel's approval.
+        ApprovalCarry.carry(this, prefs.getLastServer(), final)
         prefs.saveLastServer(final)
         val intent = Intent(this, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_SERVER, final)

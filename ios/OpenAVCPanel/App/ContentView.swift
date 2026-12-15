@@ -193,10 +193,15 @@ struct ContentView: View {
     }
 
     private func connect(_ found: ServerInfo) {
-        store.save(found)
-        server = found
-        panelError = nil
-        phase = .panel
+        let previous = store.lastServer()
+        Task { @MainActor in
+            // The same system at a new address keeps the panel's approval.
+            await ApprovalCarry.carry(from: previous, to: found)
+            store.save(found)
+            server = found
+            panelError = nil
+            phase = .panel
+        }
     }
 }
 

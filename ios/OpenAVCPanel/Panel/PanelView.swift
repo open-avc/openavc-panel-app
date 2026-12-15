@@ -27,6 +27,11 @@ struct PanelView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        // Name the app and its version to the system (PanelIdentity), after
+        // the words the WebView would use on its own.
+        config.applicationNameForUserAgent = [config.applicationNameForUserAgent, PanelIdentity.userAgentTag]
+            .compactMap { $0?.isEmpty == false ? $0 : nil }
+            .joined(separator: " ")
         // The panel is a single-page app that manages its own history; letting
         // the WebView keep a back-forward list only invites a swipe to leave it.
         let webView = WKWebView(frame: .zero, configuration: config)

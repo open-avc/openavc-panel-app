@@ -79,7 +79,7 @@ Platform-specific setup for contributors:
 
 ## Security
 
-A panel is approved once. With the OpenAVC system's Panel access set to Approved panels only (the default), a new tablet shows a code and waits until it is approved in the Programmer, or with the admin password typed on the tablet. Approved tablets stay approved until revoked. The app has nothing to configure for this; the system's own screen and OpenAVC Cloud's Remote Panel need no approval.
+A panel is approved once. With the OpenAVC system's Panel access set to Approved panels only (the default), a new tablet shows a code and waits until it is approved in the Programmer, or with the admin password typed on the tablet. Approved tablets stay approved until revoked, and a tablet paired again with the same system at a new address keeps its approval (over HTTPS, when the new address presents the certificate the tablet already trusts for that system). The Programmer's Panels card shows each tablet's model and app version. The app has nothing to configure for this; the system's own screen and OpenAVC Cloud's Remote Panel need no approval.
 
 The signed APK attached to each Release page includes a SHA-256 checksum in the release notes. Verify it before installing on production tablets:
 

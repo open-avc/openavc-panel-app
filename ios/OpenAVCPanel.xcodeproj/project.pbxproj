@@ -28,6 +28,9 @@
 		D196947BB6D531BE250FD8FD /* KioskSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0888E995E184BA16E3C5D93C /* KioskSetupView.swift */; };
 		7650F85641065DD416676FD7 /* AdminSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE87C3A9BF464CFABCFB49DD /* AdminSheet.swift */; };
 		3F63F878AEEEA10685499EB8 /* KioskPreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD9EF45E1186517DDCC83A1 /* KioskPreferencesTests.swift */; };
+		46A3D20B3CEE3A1F866F3832 /* PanelIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3029B6C45B59DEFFA2636AE /* PanelIdentity.swift */; };
+		E1C9BBDA9BE63FDE3CA682E4 /* ApprovalCarry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B09C5C2BD6F6EF6FC27D20 /* ApprovalCarry.swift */; };
+		AF3C4D912083593C95B69546 /* ApprovalCarryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7B0E66148603DCC3931DB0E /* ApprovalCarryTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +58,9 @@
 		0888E995E184BA16E3C5D93C /* KioskSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KioskSetupView.swift; sourceTree = "<group>"; };
 		DE87C3A9BF464CFABCFB49DD /* AdminSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSheet.swift; sourceTree = "<group>"; };
 		CAD9EF45E1186517DDCC83A1 /* KioskPreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KioskPreferencesTests.swift; sourceTree = "<group>"; };
+		A3029B6C45B59DEFFA2636AE /* PanelIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelIdentity.swift; sourceTree = "<group>"; };
+		93B09C5C2BD6F6EF6FC27D20 /* ApprovalCarry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalCarry.swift; sourceTree = "<group>"; };
+		D7B0E66148603DCC3931DB0E /* ApprovalCarryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalCarryTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,6 +119,7 @@
 		118CED29B3703F00DEB40746 /* Panel */ = {
 			isa = PBXGroup;
 			children = (
+				A3029B6C45B59DEFFA2636AE /* PanelIdentity.swift */,
 				DE87C3A9BF464CFABCFB49DD /* AdminSheet.swift */,
 				D78FAAE787A0A86A698DE077 /* PanelView.swift */,
 			);
@@ -122,6 +129,7 @@
 		3BCC64F9584790557702CCF2 /* Storage */ = {
 			isa = PBXGroup;
 			children = (
+				93B09C5C2BD6F6EF6FC27D20 /* ApprovalCarry.swift */,
 				493148B3699E43ED4D54D5DF /* ServerStore.swift */,
 			);
 			path = Storage;
@@ -144,6 +152,7 @@
 		5B641D6F9C0FA16BE0FFBCC1 /* OpenAVCPanelTests */ = {
 			isa = PBXGroup;
 			children = (
+				D7B0E66148603DCC3931DB0E /* ApprovalCarryTests.swift */,
 				CAD9EF45E1186517DDCC83A1 /* KioskPreferencesTests.swift */,
 				B2F4D8DA1F0D0BB76916CCE6 /* ServerInfoTests.swift */,
 				1FA4369D2676DF5BB6327F8F /* ServerValidatorTests.swift */,
@@ -256,6 +265,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E1C9BBDA9BE63FDE3CA682E4 /* ApprovalCarry.swift in Sources */,
+				46A3D20B3CEE3A1F866F3832 /* PanelIdentity.swift in Sources */,
 				8769DE9EEAA4E3E16DE8FA44 /* ContentView.swift in Sources */,
 				A558F6862D5077C662CAB885 /* OpenAVCPanelApp.swift in Sources */,
 				8EB579CFD32EAE1E038D9872 /* BonjourDiscovery.swift in Sources */,
@@ -280,6 +291,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AF3C4D912083593C95B69546 /* ApprovalCarryTests.swift in Sources */,
 				FC8474AD685987EF0849211A /* ServerInfoTests.swift in Sources */,
 				255CAC0F727FC72A88ABC441 /* ServerValidatorTests.swift in Sources */,
 				3F63F878AEEEA10685499EB8 /* KioskPreferencesTests.swift in Sources */,
