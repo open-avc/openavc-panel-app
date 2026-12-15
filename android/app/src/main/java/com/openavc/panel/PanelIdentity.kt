@@ -13,15 +13,18 @@ object PanelIdentity {
     /** The tag for this app on this device. */
     fun current(): String = tag(BuildConfig.VERSION_NAME, Build.MANUFACTURER, Build.MODEL)
 
-    /** The tag, with the characters that would end it taken out of each part. */
+    /**
+     * The tag, in plain ASCII (a user agent is a header), with the characters
+     * that would end it taken out of each part.
+     */
     fun tag(version: String, manufacturer: String?, model: String?): String {
-        val cleanVersion = version.filter { it.isLetterOrDigit() || it in ".+-" }
+        val cleanVersion = version.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in ".+-" }
         return "OpenAVCPanel/$cleanVersion (Android; ${clean(deviceName(manufacturer, model))})"
     }
 
     /**
-     * "Lenovo TB311FU": the make, written as a name when the system gives it
-     * all in one case, then the model; the model alone when it already starts
+     * "Acme SL10": the make, written as a name when the system gives it all
+     * in one case, then the model; the model alone when it already starts
      * with the make.
      */
     fun deviceName(manufacturer: String?, model: String?): String {
@@ -35,5 +38,5 @@ object PanelIdentity {
     }
 
     private fun clean(text: String): String =
-        text.filter { it !in "();" && !it.isISOControl() }.trim()
+        text.filter { it in ' '..'~' && it !in "();" }.trim()
 }

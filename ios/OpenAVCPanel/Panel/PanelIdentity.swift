@@ -12,7 +12,8 @@ enum PanelIdentity {
         return tag(version: version ?? "", model: modelIdentifier())
     }
 
-    /// The tag, with the characters that would end it taken out of each part.
+    /// The tag, in plain ASCII (a user agent is a header), with the characters
+    /// that would end it taken out of each part.
     static func tag(version: String, model: String) -> String {
         "OpenAVCPanel/\(clean(version, keeping: versionCharacters)) (iOS; \(clean(model, keeping: nil)))"
     }
@@ -30,12 +31,14 @@ enum PanelIdentity {
         }
     }
 
-    private static let versionCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".+-"))
+    private static let versionCharacters = CharacterSet(
+        charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.+-"
+    )
 
     private static func clean(_ text: String, keeping allowed: CharacterSet?) -> String {
         let kept = text.unicodeScalars.filter { scalar in
             if let allowed { return allowed.contains(scalar) }
-            return !"();".unicodeScalars.contains(scalar) && !CharacterSet.controlCharacters.contains(scalar)
+            return (0x20...0x7E).contains(scalar.value) && !"();".unicodeScalars.contains(scalar)
         }
         return String(String.UnicodeScalarView(kept)).trimmingCharacters(in: .whitespaces)
     }

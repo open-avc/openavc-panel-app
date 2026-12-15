@@ -101,4 +101,11 @@ final class ApprovalCarryTests: XCTestCase {
             "OpenAVCPanel/0.12 (iOS; iPadx)"
         )
     }
+
+    func testTheUserAgentTagIsPlainASCII() {
+        XCTAssertEqual(
+            PanelIdentity.tag(version: "0.1.2\u{03B2}", model: "iPad13,16\u{00E9}\u{00B2}"),
+            "OpenAVCPanel/0.1.2 (iOS; iPad13,16)"
+        )
+    }
 }

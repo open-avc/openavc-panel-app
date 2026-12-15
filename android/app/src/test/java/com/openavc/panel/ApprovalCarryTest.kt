@@ -82,20 +82,28 @@ class ApprovalCarryTest {
     @Test
     fun the_user_agent_tag_names_the_app_and_the_device() {
         assertEquals(
-            "OpenAVCPanel/0.2.4 (Android; Lenovo TB311FU)",
-            PanelIdentity.tag("0.2.4", "LENOVO", "TB311FU"),
+            "OpenAVCPanel/0.2.4 (Android; Acme SL10)",
+            PanelIdentity.tag("0.2.4", "ACME", "SL10"),
         )
         assertEquals(
-            "OpenAVCPanel/0.2.4 (Android; Google Pixel Tablet)",
-            PanelIdentity.tag("0.2.4", "Google", "Pixel Tablet"),
+            "OpenAVCPanel/0.2.4 (Android; Acme Slate Pro)",
+            PanelIdentity.tag("0.2.4", "Acme", "Slate Pro"),
         )
         assertEquals(
-            "OpenAVCPanel/0.2.4 (Android; Samsung SM-X200)",
-            PanelIdentity.tag("0.2.4", "samsung", "SM-X200"),
+            "OpenAVCPanel/0.2.4 (Android; Acme AC-X200)",
+            PanelIdentity.tag("0.2.4", "acme", "AC-X200"),
         )
         assertEquals(
             "OpenAVCPanel/0.24 (Android; Acme Tabx)",
             PanelIdentity.tag("0.2 (4)", "Acme", "Acme Tab;(x)"),
+        )
+    }
+
+    @Test
+    fun the_user_agent_tag_is_plain_ascii() {
+        assertEquals(
+            "OpenAVCPanel/0.2.4 (Android; Acm Slate)",
+            PanelIdentity.tag("0.2.4\u03b2", "Acm\u00e9", "Slate \u00b2"),
         )
     }
 }
