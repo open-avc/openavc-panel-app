@@ -25,40 +25,40 @@ final class BonjourDiscovery: ObservableObject {
     private var byServiceKey: [String: ServerInfo] = [:]
     private var sawAnyResult = false
     private var denialCheck: Task<Void, Never>?
+    /// Between start() and stop(): the list is on screen and wants a browse.
+    private var wanted = false
+    private var browseAgain: Task<Void, Never>?
+    private let makeBrowser: () -> NWBrowser
+    private let browseAgainAfter: UInt64
 
-    static let serviceType = "_openavc._tcp"
+    nonisolated static let serviceType = "_openavc._tcp"
+
+    /// `makeBrowser` and `browseAgainAfter` (nanoseconds) are for the tests.
+    init(
+        browseAgainAfter: UInt64 = 1_000_000_000,
+        makeBrowser: @escaping () -> NWBrowser = BonjourDiscovery.newBrowser
+    ) {
+        self.browseAgainAfter = browseAgainAfter
+        self.makeBrowser = makeBrowser
+    }
+
+    nonisolated static func newBrowser() -> NWBrowser {
+        let parameters = NWParameters()
+        parameters.includePeerToPeer = true
+        let descriptor = NWBrowser.Descriptor.bonjourWithTXTRecord(
+            type: serviceType, domain: nil
+        )
+        return NWBrowser(for: descriptor, using: parameters)
+    }
 
     func start() {
         guard browser == nil else { return }
+        wanted = true
         servers = []
         byServiceKey = [:]
         sawAnyResult = false
         localNetworkLikelyDenied = false
-        isSearching = true
-
-        let parameters = NWParameters()
-        parameters.includePeerToPeer = true
-        let descriptor = NWBrowser.Descriptor.bonjourWithTXTRecord(
-            type: Self.serviceType, domain: nil
-        )
-        let browser = NWBrowser(for: descriptor, using: parameters)
-
-        browser.browseResultsChangedHandler = { [weak self] results, _ in
-            Task { @MainActor in self?.handle(results) }
-        }
-        browser.stateUpdateHandler = { [weak self] state in
-            Task { @MainActor in
-                switch state {
-                case .failed, .cancelled:
-                    self?.isSearching = false
-                default:
-                    break
-                }
-            }
-        }
-
-        self.browser = browser
-        browser.start(queue: .main)
+        browse()
 
         // iOS asks for local network permission the first time a browse runs and
         // reports a denial by simply never returning anything. Surfacing it as a
@@ -72,7 +72,58 @@ final class BonjourDiscovery: ObservableObject {
         }
     }
 
+    /// The app came back to the foreground. iOS ends a Bonjour browse while
+    /// the app is in the background, and a browser it ended reports nothing
+    /// more, so a server started meanwhile never appeared until the app was
+    /// reopened. A new browse starts; the servers already listed stay while it
+    /// fills in.
+    func restart() {
+        guard wanted else { return }
+        browseAgain?.cancel()
+        browseAgain = nil
+        browser?.cancel()
+        browser = nil
+        browse()
+    }
+
+    private func browse() {
+        let browser = makeBrowser()
+        browser.browseResultsChangedHandler = { [weak self] results, _ in
+            Task { @MainActor in self?.handle(results) }
+        }
+        browser.stateUpdateHandler = { [weak self, weak browser] state in
+            Task { @MainActor in
+                guard let self, let browser, self.browser === browser else { return }
+                switch state {
+                case .failed, .cancelled:
+                    self.browseEnded()
+                default:
+                    break
+                }
+            }
+        }
+        self.browser = browser
+        isSearching = true
+        browser.start(queue: .main)
+    }
+
+    /// The browse ended without stop() or restart() asking (it failed, or iOS
+    /// cancelled it): another starts a moment later, while the list is shown.
+    private func browseEnded() {
+        browser = nil
+        isSearching = false
+        browseAgain?.cancel()
+        browseAgain = Task { [weak self, browseAgainAfter] in
+            try? await Task.sleep(nanoseconds: browseAgainAfter)
+            guard let self, !Task.isCancelled, self.wanted, self.browser == nil else { return }
+            self.browse()
+        }
+    }
+
     func stop() {
+        wanted = false
+        browseAgain?.cancel()
+        browseAgain = nil
         denialCheck?.cancel()
         denialCheck = nil
         browser?.cancel()

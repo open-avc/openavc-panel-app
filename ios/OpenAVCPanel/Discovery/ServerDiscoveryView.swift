@@ -9,6 +9,7 @@ struct ServerDiscoveryView: View {
     let onConnect: (ServerInfo) -> Void
 
     @StateObject private var discovery = BonjourDiscovery()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showManualEntry = false
     @State private var showScanner = false
     @State private var scanFailure: String?
@@ -60,6 +61,10 @@ struct ServerDiscoveryView: View {
         }
         .onAppear { discovery.start() }
         .onDisappear { discovery.stop() }
+        // iOS ends the browse in the background: a new one on the way back.
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { discovery.restart() }
+        }
     }
 
     @ViewBuilder
