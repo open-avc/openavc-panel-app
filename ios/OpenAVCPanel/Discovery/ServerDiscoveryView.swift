@@ -277,5 +277,8 @@ private struct ServerRow: View {
                 .foregroundStyle(.tertiary)
         }
         .padding(.vertical, 6)
+        // A plain-style button takes a tap only where its label draws; this
+        // makes the whole row, its empty middle too, the button.
+        .contentShape(Rectangle())
     }
 }
