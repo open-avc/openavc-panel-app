@@ -19,6 +19,7 @@ import com.openavc.panel.kiosk.InstallSource
 import com.openavc.panel.kiosk.KioskManager
 import com.openavc.panel.kiosk.KioskPreferences
 import com.openavc.panel.util.applyImmersive
+import com.openavc.panel.util.padForSystemBars
 import com.openavc.panel.util.showImmersive
 
 /**
@@ -36,6 +37,7 @@ class KioskSetupActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityKioskSetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
         applyImmersive()
         applyToolbarGestureExclusion()
 
@@ -66,13 +68,14 @@ class KioskSetupActivity : AppCompatActivity() {
      * navs (Lenovo Tab M10 in particular) are sloppy about respecting the
      * exclusion — a tight rect gets clipped and the back arrow becomes near-
      * untouchable. Pair with toolbar `paddingStart` so the icon is also
-     * physically away from the screen edge.
+     * physically away from the screen edge. The rect is the toolbar's own, so
+     * it moves with it when a camera notch pushes the toolbar down.
      */
     private fun applyToolbarGestureExclusion() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val widthPx = (96 * resources.displayMetrics.density).toInt()
         val heightPx = (72 * resources.displayMetrics.density).toInt()
-        binding.root.systemGestureExclusionRects =
+        binding.toolbar.systemGestureExclusionRects =
             listOf(Rect(0, 0, widthPx, heightPx))
     }
 

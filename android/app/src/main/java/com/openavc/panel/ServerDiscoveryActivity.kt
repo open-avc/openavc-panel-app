@@ -25,6 +25,7 @@ import com.openavc.panel.discovery.ServerListAdapter
 import com.openavc.panel.discovery.ServerValidator
 import com.openavc.panel.prefs.AppPreferences
 import com.openavc.panel.util.applyImmersive
+import com.openavc.panel.util.padForSystemBars
 import com.openavc.panel.util.showImmersive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -46,6 +47,7 @@ class ServerDiscoveryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityDiscoveryBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
         applyImmersive()
 
         prefs = AppPreferences(this)

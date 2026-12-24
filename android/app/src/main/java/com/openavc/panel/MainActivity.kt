@@ -35,6 +35,7 @@ import com.openavc.panel.kiosk.KioskManager
 import com.openavc.panel.kiosk.KioskPreferences
 import com.openavc.panel.prefs.AppPreferences
 import com.openavc.panel.util.applyImmersive
+import com.openavc.panel.util.padForSystemBars
 import com.openavc.panel.util.showImmersive
 import kotlinx.coroutines.launch
 import java.io.ByteArrayInputStream
@@ -67,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
 
         prefs = AppPreferences(this)
         kiosk = KioskManager(this)

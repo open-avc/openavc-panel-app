@@ -25,6 +25,8 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.openavc.panel.databinding.ActivityQrScannerBinding
+import com.openavc.panel.util.applyImmersive
+import com.openavc.panel.util.padForSystemBars
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -58,6 +60,8 @@ class QRScannerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityQrScannerBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
+        applyImmersive()
 
         binding.cancelButton.setOnClickListener {
             setResult(Activity.RESULT_CANCELED)
@@ -71,6 +75,11 @@ class QRScannerActivity : AppCompatActivity() {
         } else {
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyImmersive()
     }
 
     private fun startCamera() {
