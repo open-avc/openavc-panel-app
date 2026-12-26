@@ -96,7 +96,7 @@ A dedicated panel keeps the iPad on the panel: no Home Screen, no other apps. On
 About OpenAVC
 OpenAVC is free, open source software (MIT) that runs on hardware you already own: a small PC, a Raspberry Pi, a Docker host, a Mac or a Windows machine. It controls projectors, displays, switchers, DSPs, cameras and lighting through a driver library the community maintains, and its Programmer builds the touch panel this app shows. The cloud platform for managing many systems has a free tier and paid plans; the panel app does not need it. More at openavc.com.
 
-**Keywords (100):** AV,control,touch panel,conference room,classroom,projector,display,kiosk,Crestron,Extron,AMX
+**Keywords (100):** AV,control,touch panel,conference room,classroom,projector,display,kiosk
 
 **Support URL:** https://docs.openavc.com/panel-app/
 
